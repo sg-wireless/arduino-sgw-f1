@@ -33,24 +33,30 @@ sgw3501_f1.build.tarch=xtensa
 sgw3501_f1.build.bootloader_addr=0x0
 sgw3501_f1.build.target=esp32s3
 sgw3501_f1.build.mcu=esp32s3
+sgw3501_f1.build.chip_variant=esp32s3
 sgw3501_f1.build.core=esp32
 sgw3501_f1.build.variant=sgw3501_f1_starterkit
 sgw3501_f1.build.board=SGW3501_F1_STARTERKIT
 sgw3501_f1.build.f_cpu=240000000L
 sgw3501_f1.build.flash_size=16MB
 sgw3501_f1.build.flash_mode=dio
-sgw3501_f1.build.flash_freq=40m
+sgw3501_f1.build.flash_freq=80m
 sgw3501_f1.build.boot=dio
-sgw3501_f1.build.boot_freq=40m
+sgw3501_f1.build.boot_freq=80m
+sgw3501_f1.build.flash_offset=0x10000
 sgw3501_f1.build.partitions=sgw_f1_16MB
 sgw3501_f1.build.memory_type=dio_qspi
 sgw3501_f1.build.psram_type=qspi
-sgw3501_f1.build.defines=-DBOARD_HAS_PSRAM
-sgw3501_f1.build.extra_flags=-DARDUINO_SGW3501_F1 -DARDUINO_USB_MODE=1 -DARDUINO_USB_CDC_ON_BOOT=0
+sgw3501_f1.build.usb_mode=1
+sgw3501_f1.build.cdc_on_boot=0
+sgw3501_f1.build.msc_on_boot=0
+sgw3501_f1.build.dfu_on_boot=0
+sgw3501_f1.build.defines=-DBOARD_HAS_PSRAM -DARDUINO_SGW3501_F1
 sgw3501_f1.build.loop_core=-DARDUINO_RUNNING_CORE=1
-sgw3501_f1.build.events_core=-DARDUINO_EVENT_RUNNING_CORE=1
+sgw3501_f1.build.event_core=-DARDUINO_EVENT_RUNNING_CORE=1
 sgw3501_f1.build.code_debug=0
 sgw3501_f1.build.zigbee_mode=
+sgw3501_f1.build.matter_mode=
 sgw3501_f1.build.extra_libs=
 
 # CPU Frequency
@@ -71,15 +77,15 @@ sgw3501_f1.menu.UploadSpeed.115200.upload.speed=115200
 
 # PSRAM (F1 uses 8 MB QSPI PSRAM — NOT OPI!)
 sgw3501_f1.menu.PSRAM.enabled=QSPI PSRAM (8MB, Default)
-sgw3501_f1.menu.PSRAM.enabled.build.defines=-DBOARD_HAS_PSRAM
+sgw3501_f1.menu.PSRAM.enabled.build.defines=-DBOARD_HAS_PSRAM -DARDUINO_SGW3501_F1
 sgw3501_f1.menu.PSRAM.enabled.build.psram_type=qspi
 sgw3501_f1.menu.PSRAM.enabled.build.memory_type=dio_qspi
 sgw3501_f1.menu.PSRAM.disabled=Disabled
-sgw3501_f1.menu.PSRAM.disabled.build.defines=
+sgw3501_f1.menu.PSRAM.disabled.build.defines=-DARDUINO_SGW3501_F1
 sgw3501_f1.menu.PSRAM.disabled.build.memory_type=dio_qspi
 
 # Partition Scheme (16 MB Flash)
-sgw3501_f1.menu.PartitionScheme.sgw_f1_16MB=F1 16MB (3MB APP x2 OTA / 9.8MB LittleFS)
+sgw3501_f1.menu.PartitionScheme.sgw_f1_16MB=F1 16MB (3MB APP x2 OTA / 9.8MB SPIFFS)
 sgw3501_f1.menu.PartitionScheme.sgw_f1_16MB.build.partitions=sgw_f1_16MB
 sgw3501_f1.menu.PartitionScheme.sgw_f1_16MB.upload.maximum_size=3145728
 sgw3501_f1.menu.PartitionScheme.app3M_fat9M_16MB=16M Flash (3MB APP / 9.9MB FATFS)
