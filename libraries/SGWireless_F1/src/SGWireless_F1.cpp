@@ -1,10 +1,12 @@
 #include "SGWireless_F1.h"
 #include <WiFi.h>
+#include <PPP.h>
 
 // PCAL6408A Register Map
-static constexpr uint8_t PCAL6408A_REG_INPUT  = 0x00;
-static constexpr uint8_t PCAL6408A_REG_OUTPUT = 0x01;
-static constexpr uint8_t PCAL6408A_REG_CONFIG = 0x03; // 1 = input, 0 = output
+static constexpr uint8_t PCAL6408A_REG_INPUT    = 0x00;
+static constexpr uint8_t PCAL6408A_REG_OUTPUT   = 0x01;
+static constexpr uint8_t PCAL6408A_REG_POLARITY = 0x02;
+static constexpr uint8_t PCAL6408A_REG_CONFIG   = 0x03; // 1 = input, 0 = output
 
 // BQ27421 Standard Command Map
 static constexpr uint8_t BQ27421_CMD_TEMP     = 0x02; // 0.1 K
@@ -43,6 +45,8 @@ bool F1IOExpander::begin(TwoWire &bus, uint8_t addr) {
   _addr = addr;
   _outState = 0x00;
   if (!isPresent()) return false;
+  // Clear polarity inversion (ensures raw SX1262 BUSY active-high on P6)
+  writeReg(PCAL6408A_REG_POLARITY, 0x00);
   // P0..P4 = outputs (0), P5..P7 = inputs (1) -> 0b11100000 = 0xE0
   if (!writeReg(PCAL6408A_REG_OUTPUT, _outState)) return false;
   return writeReg(PCAL6408A_REG_CONFIG, 0xE0);
@@ -196,6 +200,10 @@ bool F1LteModem::begin(F1IOExpander &ioexp, uint32_t baud) {
 }
 
 void F1LteModem::end() {
+  if (_pppConnected) {
+    disconnectPPP();
+    return;
+  }
   if (_started) {
     Serial1.end();
     _started = false;
@@ -203,6 +211,104 @@ void F1LteModem::end() {
   if (_ioexp) {
     _ioexp->setLtePower(false);
   }
+}
+
+bool F1LteModem::connectPPP(F1IOExpander &ioexp, const char *apn,
+                            const char *sim_pin, uint32_t timeout_ms) {
+  _ioexp = &ioexp;
+  _pppConnected = false;
+
+  if (_started) {
+    Serial1.end();
+    _started = false;
+  }
+
+  // Power on Sequans Monarch LTE-M modem via PCAL6408A (P1/P3)
+  if (!_ioexp->setLtePower(true)) return false;
+  delay(2500);
+
+#if CONFIG_LWIP_PPP_SUPPORT && defined(ARDUINO_HAS_ESP_MODEM)
+  PPP.setApn(apn);
+  if (sim_pin && sim_pin[0] != '\0') {
+    PPP.setPin(sim_pin);
+  }
+  // F1 LTE UART1: TX=47, RX=48, RTS=33, CTS=6 @ 115200 factory baud
+  PPP.setPins(F1_LTE_TX, F1_LTE_RX, F1_LTE_RTS, F1_LTE_CTS,
+              ESP_MODEM_FLOW_CONTROL_HW);
+
+  if (!PPP.begin(PPP_MODEM_GENERIC, 1, 115200)) {
+    return false;
+  }
+
+  uint32_t t0 = millis();
+  while (!PPP.attached()) {
+    if (millis() - t0 > timeout_ms) {
+      PPP.end();
+      return false;
+    }
+    delay(500);
+  }
+
+  // Switch modem from AT command mode into LWIP PPP cellular data mode
+  if (!PPP.mode(ESP_MODEM_MODE_DATA)) {
+    PPP.end();
+    return false;
+  }
+
+  uint32_t remain = (millis() - t0 < timeout_ms) ? (timeout_ms - (millis() - t0)) : 5000;
+  if (!PPP.waitStatusBits(ESP_NETIF_CONNECTED_BIT, remain)) {
+    PPP.end();
+    return false;
+  }
+
+  _pppConnected = true;
+  return true;
+#else
+  (void)apn; (void)sim_pin; (void)timeout_ms;
+  return false;
+#endif
+}
+
+void F1LteModem::disconnectPPP() {
+#if CONFIG_LWIP_PPP_SUPPORT && defined(ARDUINO_HAS_ESP_MODEM)
+  PPP.end();
+#endif
+  _pppConnected = false;
+  if (_ioexp) {
+    _ioexp->setLtePower(false);
+  }
+}
+
+IPAddress F1LteModem::localIP() const {
+#if CONFIG_LWIP_PPP_SUPPORT && defined(ARDUINO_HAS_ESP_MODEM)
+  return PPP.localIP();
+#else
+  return IPAddress(0, 0, 0, 0);
+#endif
+}
+
+int F1LteModem::rssi() const {
+#if CONFIG_LWIP_PPP_SUPPORT && defined(ARDUINO_HAS_ESP_MODEM)
+  return PPP.RSSI();
+#else
+  return 99;
+#endif
+}
+
+String F1LteModem::imei() const {
+#if CONFIG_LWIP_PPP_SUPPORT && defined(ARDUINO_HAS_ESP_MODEM)
+  return PPP.IMEI();
+#else
+  return "";
+#endif
+}
+
+String F1LteModem::operatorName() const {
+#if CONFIG_LWIP_PPP_SUPPORT && defined(ARDUINO_HAS_ESP_MODEM)
+  return PPP.operatorName();
+#else
+  return "";
+#endif
 }
 
 String F1LteModem::sendAT(const String &cmd, uint32_t timeout_ms) {
@@ -235,13 +341,14 @@ bool SGWirelessF1::begin(uint32_t serial_baud, bool init_user_i2c) {
 
   led.begin(F1_RGB_LED_PIN);
 
-  // Internal I2C0: PCAL6408A (0x21) + BQ27421 Fuel Gauge (0x55)
+  // Internal I2C0: PCAL6408A IO Expander (0x21)
   Wire.begin(F1_I2C0_SDA, F1_I2C0_SCL, 400000);
   bool io_ok = ioexp.begin(Wire, F1_IOEXP_ADDR);
-  battery.begin(Wire, F1_FUELGAUGE_ADDR);
 
+  // Board / User I2C1 (SDA=15, SCL=16): BQ27421 Fuel Gauge (0x55) + external sensors
   if (init_user_i2c) {
     Wire1.begin(F1_USER_SDA, F1_USER_SCL, 400000);
+    battery.begin(Wire1, F1_FUELGAUGE_ADDR);
   }
   return io_ok;
 }

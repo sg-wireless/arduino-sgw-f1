@@ -6,8 +6,9 @@
  *   - Internal I2C0:        SDA = GPIO 8, SCL = GPIO 7, INT = GPIO 9 (400 kHz)
  *       * PCAL6408A IOExp:  0x21 (P0=LoRa_PWR, P1=LTE_PWR, P2=LoRa_RST_N, P3=LTE_RST_N,
  *                                 P4=SECURE_EN, P5=LoRa_DIO1, P6=LoRa_BUSY, P7=LTE_RING)
+ *   - Board / User I2C1:    SDA = GPIO 15, SCL = GPIO 16 (400 kHz)
  *       * BQ27421 Gauge:    0x55 (Battery Voltage, SoC %, Current, Temperature)
- *   - External User I2C1:   SDA = GPIO 15, SCL = GPIO 16
+ *       * External sensors: e.g., MPU6050 (0x68)
  *   - LoRa SX1262 (SPI):    NSS = 34, MOSI = 35, SCK = 36, MISO = 37
  *   - LTE-M Modem (UART1):  TX = 47, RX = 48, RTS = 33, CTS = 6
  */
@@ -18,6 +19,8 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <SPI.h>
+#include <IPAddress.h>
+#include "F1Lora.h"
 
 // Hardware pin defaults (can also come from variants/sgw3501_f1_starterkit/pins_arduino.h)
 #ifndef F1_RGB_LED_PIN
@@ -139,14 +142,28 @@ private:
 
 class F1LteModem {
 public:
+  // Raw AT UART mode (UART1 TX=47, RX=48 @ 115200 baud)
   bool begin(F1IOExpander &ioexp, uint32_t baud = 115200);
   void end();
   String sendAT(const String &cmd, uint32_t timeout_ms = 1000);
   HardwareSerial &serial() { return Serial1; }
 
+  // Full LTE-M Cellular Internet via Arduino-ESP32 PPP (LWIP + esp_modem)
+  // Once connected, standard HTTPClient / NetworkClient work over cellular!
+  bool connectPPP(F1IOExpander &ioexp, const char *apn,
+                  const char *sim_pin = nullptr,
+                  uint32_t timeout_ms = 60000);
+  void disconnectPPP();
+  bool isPPPConnected() const { return _pppConnected; }
+  IPAddress localIP() const;
+  int rssi() const;
+  String imei() const;
+  String operatorName() const;
+
 private:
   F1IOExpander *_ioexp = nullptr;
   bool _started = false;
+  bool _pppConnected = false;
 };
 
 class SGWirelessF1 {
@@ -154,6 +171,7 @@ public:
   F1Led led;
   F1IOExpander ioexp;
   F1Battery battery;
+  F1Lora lora;
   F1LteModem lte;
 
   // Initializes Serial (optional), internal I2C0 (IOExp + Fuel Gauge),
