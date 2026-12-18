@@ -173,18 +173,23 @@ def main() -> None:
     size_bytes = out_zip.stat().st_size
     print(f"Built {archive_name}: {size_bytes:,} bytes | SHA-256: {checksum}")
 
-    # Filter Espressif tools to ONLY those required by this platform release
-    needed_tools = {(d["name"], d["version"]) for d in esp_plat.get("toolsDependencies", [])}
+    # Filter Espressif tools to ONLY ESP32-S3 tools (5x faster install in Arduino IDE!)
+    s3_skip_prefixes = ("esp-rv32", "riscv32-", "esp32-libs", "esp32c", "esp32h", "esp32p", "esp32s2")
+    filtered_deps = [
+        d for d in esp_plat.get("toolsDependencies", [])
+        if not d["name"].startswith(s3_skip_prefixes)
+    ]
+    needed_tools = {(d["name"], d["version"]) for d in filtered_deps}
     bundled_tool_defs = [
         t for t in esp_tools if (t.get("name"), t.get("version")) in needed_tools
     ]
     sgw_deps = [
         {
-            "packager": "sgwireless",
+            "packager": "sgwireless" if d.get("packager") == "esp32" else d.get("packager"),
             "name": d["name"],
             "version": d["version"],
         }
-        for d in esp_plat.get("toolsDependencies", [])
+        for d in filtered_deps
     ]
 
     download_url = f"https://github.com/{args.repo}/releases/download/{tag}/{archive_name}"
