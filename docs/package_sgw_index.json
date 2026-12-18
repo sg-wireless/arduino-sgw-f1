@@ -12,6 +12,63 @@
         {
           "name": "SG Wireless F1 Boards",
           "architecture": "esp32",
+          "version": "1.0.1",
+          "category": "Contributed",
+          "url": "https://github.com/sg-wireless/arduino-sgw-f1/releases/download/v1.0.1/sgw-f1-1.0.1.zip",
+          "archiveFileName": "sgw-f1-1.0.1.zip",
+          "checksum": "SHA-256:1fd8b0cc5f3794a16b357c870f3cc50fcb3cf7de0df57087042224efc8117e1b",
+          "size": "44719830",
+          "boards": [
+            {
+              "name": "SG Wireless F1 Starter Kit (SGW3501)"
+            }
+          ],
+          "toolsDependencies": [
+            {
+              "packager": "sgwireless",
+              "name": "esp-x32",
+              "version": "2610"
+            },
+            {
+              "packager": "sgwireless",
+              "name": "xtensa-esp-elf-gdb",
+              "version": "17.1_20260402"
+            },
+            {
+              "packager": "sgwireless",
+              "name": "openocd-esp32",
+              "version": "v0.12.0-esp32-20260831"
+            },
+            {
+              "packager": "sgwireless",
+              "name": "esptool_py",
+              "version": "5.3.1"
+            },
+            {
+              "packager": "sgwireless",
+              "name": "mkspiffs",
+              "version": "0.2.3"
+            },
+            {
+              "packager": "sgwireless",
+              "name": "mklittlefs",
+              "version": "4.0.2-db0513a"
+            },
+            {
+              "packager": "arduino",
+              "name": "dfu-util",
+              "version": "0.11.0-arduino5"
+            },
+            {
+              "packager": "sgwireless",
+              "name": "esp32s3-libs",
+              "version": "3.3.13"
+            }
+          ]
+        },
+        {
+          "name": "SG Wireless F1 Boards",
+          "architecture": "esp32",
           "version": "1.0.0",
           "category": "Contributed",
           "url": "https://github.com/sg-wireless/arduino-sgw-f1/releases/download/v1.0.0/sgw-f1-1.0.0.zip",
