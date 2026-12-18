@@ -1,0 +1,32 @@
+{
+  "packages": [
+    {
+      "name": "sgwireless",
+      "maintainer": "SG Wireless",
+      "websiteURL": "https://sgwireless.com",
+      "email": "support@sgwireless.com",
+      "help": {
+        "online": "https://github.com/sg-wireless/arduino-sgw-f1"
+      },
+      "platforms": [
+        {
+          "name": "SG Wireless F1 Boards",
+          "architecture": "esp32",
+          "version": "1.0.0",
+          "category": "Contributed",
+          "url": "https://github.com/sg-wireless/arduino-sgw-f1/releases/download/v1.0.0/sgw-f1-1.0.0.zip",
+          "archiveFileName": "sgw-f1-1.0.0.zip",
+          "checksum": "SHA-256:REPLACE_AFTER_RELEASE_RUN_BUILD_RELEASE_PY",
+          "size": "0",
+          "boards": [
+            {
+              "name": "SG Wireless F1 Starter Kit (SGW3501)"
+            }
+          ],
+          "toolsDependencies": []
+        }
+      ],
+      "tools": []
+    }
+  ]
+}

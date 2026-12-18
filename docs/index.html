@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SG Wireless F1 — Arduino IDE Boards Manager</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 780px; margin: 48px auto; padding: 0 20px; color: #1e293b; line-height: 1.6; }
+    h1 { color: #0f172a; margin-bottom: 6px; }
+    .badge { display: inline-block; background: #e0f2fe; color: #0369a1; font-weight: 600; font-size: 13px; padding: 3px 10px; border-radius: 999px; margin-bottom: 18px; }
+    .url-box { display: flex; gap: 10px; align-items: center; background: #0f172a; color: #f8fafc; padding: 14px 16px; border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; overflow-x: auto; }
+    .url-box code { flex: 1; white-space: nowrap; }
+    button { background: #0284c7; color: #fff; border: 0; border-radius: 7px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #0369a1; }
+    .card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 22px; margin-top: 22px; background: #f8fafc; }
+    ol { padding-left: 20px; }
+    li { margin: 8px 0; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="badge">SG Wireless F1 • ESP32-S3 • Arduino IDE 2.x</div>
+  <h1>SG Wireless F1 Arduino Boards Manager</h1>
+  <p>Paste this single URL into <strong>Arduino IDE → Settings → Additional Boards Manager URLs</strong> to install the <strong>SG Wireless F1 Starter Kit (SGW3501)</strong> board definition and the bundled <code>SGWireless_F1</code> library:</p>
+
+  <div class="url-box">
+    <code id="bm-url">https://sg-wireless.github.io/arduino-sgw-f1/package_sgw_index.json</code>
+    <button onclick="copyUrl(this)">Copy URL</button>
+  </div>
+
+  <div class="card">
+    <h2>Quick Start</h2>
+    <ol>
+      <li>Open <strong>Arduino IDE → Settings</strong> and paste the URL above into <em>Additional Boards Manager URLs</em>.</li>
+      <li>Open <strong>Tools → Board → Boards Manager</strong>, search for <strong>SG Wireless</strong>, and install <strong>SG Wireless F1 Boards</strong>.</li>
+      <li>Select <strong>Tools → Board → SG Wireless F1 Boards → SG Wireless F1 Starter Kit (SGW3501)</strong>.</li>
+      <li>Open <strong>File → Examples → SGWireless_F1 → 01_F1_StarterKit_Demo</strong> and click <strong>Upload</strong>.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Example Sketch</h2>
+    <pre>#include &lt;SGWireless_F1.h&gt;
+
+void setup() {
+  F1.begin(115200);
+  F1.printSystemInfo();
+  F1.led.setColor(0, 60, 0); // Solid Green on onboard WS2812B (GPIO 21)
+}
+
+void loop() {
+  Serial.printf("Battery: %u mV (%u%%)\n", F1.battery.voltage_mV(), F1.battery.percent());
+  delay(2000);
+}</pre>
+  </div>
+
+  <script>
+    function copyUrl(btn) {
+      navigator.clipboard.writeText(document.getElementById('bm-url').textContent.trim());
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy URL', 1800);
+    }
+  </script>
+</body>
+</html>
