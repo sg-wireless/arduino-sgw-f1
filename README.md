@@ -51,4 +51,3 @@ Official Arduino IDE Board Support Package (**SG Wireless F1 Boards**) and bundl
 python3 scripts/build_release.py --version 1.0.0
 ```
 Then upload `dist/sgw-f1-1.0.2.zip` to GitHub Release `v1.0.2` and push the generated `docs/package_sgw_index.json` to `main`.
->>>>>>> 935a4d9 (Initial SG Wireless F1 Arduino BSP and SGWireless_F1 library)
