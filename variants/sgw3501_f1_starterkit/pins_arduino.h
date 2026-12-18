@@ -9,12 +9,13 @@
 #define USB_VID 0x10C4
 #define USB_PID 0xEA60
 
-// Onboard WS2812B RGB LED
+// Onboard WS2812B RGB LED (GPIO 21)
+// Note: Arduino-ESP32 v3.x expects RGB_BUILTIN = SOC_GPIO_PIN_COUNT + gpio
 #define PIN_RGB_LED        21
 #define F1_RGB_LED_PIN     21
-#define RGB_BUILTIN        21
+#define RGB_BUILTIN        (SOC_GPIO_PIN_COUNT + 21)
 #define RGB_BRIGHTNESS     48
-#define LED_BUILTIN        21
+#define LED_BUILTIN        RGB_BUILTIN
 
 // UART0 (CP2102N USB-to-Serial bridge)
 static const uint8_t TX = 43;
